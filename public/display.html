@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>หน้าจอแสดงผลรวม</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body class="display-page">
+    <div class="header">
+        <h1>ความคิดเห็นทั้งหมด</h1>
+    </div>
+    <div id="bubblesContainer" class="bubbles-container"></div>
+
+    <script>
+        const bubblesContainer = document.getElementById('bubblesContainer');
+        let displayedCount = 0; 
+
+        // ดึงข้อความใหม่ทุกๆ 1 วินาที (Polling)
+        setInterval(async () => {
+            try {
+                const res = await fetch('/api/messages');
+                const messages = await res.json();
+                
+                if (messages.length > displayedCount) {
+                    for (let i = displayedCount; i < messages.length; i++) {
+                        const bubble = document.createElement('div');
+                        bubble.classList.add('bubble');
+                        bubble.innerText = messages[i].text;
+                        bubblesContainer.appendChild(bubble);
+                    }
+                    displayedCount = messages.length;
+                    window.scrollTo(0, document.body.scrollHeight);
+                }
+            } catch (error) {
+                console.error("Error:", error);
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
