@@ -3,30 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>หน้าแสดงความคิดเห็น</title>
+    <title>Next Stop Back to you</title>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+    <video autoplay loop muted playsinline class="video-background">
+        <source src="/bg.mp4" type="video/mp4">
+    </video>
+
     <div class="container">
-        <h1>แสดงความคิดเห็น</h1>
-        <p>คุณรู้สึกอย่างไรบ้าง?</p>
-        <textarea id="messageInput" placeholder="พิมพ์ข้อความของคุณที่นี่..."></textarea>
-        <button id="sendBtn">ส่งข้อความ</button>
+        <div class="project-title">Next Stop Back to you</div>
+        <h1>ทิ้งความกังวลของคุณไว้ที่นี่</h1>
+        <p>ให้รถไฟขบวนนี้ พานักเดินทางเช่นคุณกลับมาทบทวนตัวเอง<br>มีความรู้สึกไหนที่แบกไว้แล้วหนัก พิมพ์เพื่อทิ้งมันไว้ตรงนี้ได้เลยนะ</p>
+        
+        <textarea id="messageInput" placeholder="ระบายสิ่งที่อยู่ในใจ แล้วปล่อยมันไป..."></textarea>
+        <button id="sendBtn">ปล่อยทิ้งไป</button>
     </div>
 
-    <script>
+    <!-- เรียกใช้ Firebase แบบ Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Firebase Config ของคุณ
+        const firebaseConfig = {
+            apiKey: "AIzaSyDRormTWBZbBN9VDre05sHHCR75TcOhb1s",
+            authDomain: "nextstop-backtoyou.firebaseapp.com",
+            projectId: "nextstop-backtoyou",
+            storageBucket: "nextstop-backtoyou.firebasestorage.app",
+            messagingSenderId: "1083525544088",
+            appId: "1:1083525544088:web:40f152b3ff3dbb8cdef8ed"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
         const sendBtn = document.getElementById('sendBtn');
         const messageInput = document.getElementById('messageInput');
 
         sendBtn.addEventListener('click', async () => {
             const text = messageInput.value.trim();
             if (text !== '') {
-                await fetch('/api/messages', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text })
-                });
-                messageInput.value = ''; 
+                try {
+                    // บันทึกข้อความลง Firestore Collection ที่ชื่อว่า "messages"
+                    await addDoc(collection(db, "messages"), {
+                        text: text,
+                        timestamp: serverTimestamp()
+                    });
+                    messageInput.value = ''; 
+                } catch (error) {
+                    console.error("Error adding document: ", error);
+                    alert("เกิดข้อผิดพลาดในการส่งข้อความ (ดูรายละเอียดใน Console F12)");
+                }
             }
         });
     </script>

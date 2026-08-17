@@ -3,39 +3,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>หน้าจอแสดงผลรวม</title>
+    <title>Next Stop Back to you - Journey</title>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body class="display-page">
+    <video autoplay loop muted playsinline class="video-background">
+        <source src="/bg.mp4" type="video/mp4">
+    </video>
+
     <div class="header">
-        <h1>ความคิดเห็นทั้งหมด</h1>
+        <h1>Next Stop Back to you</h1>
+        <p>ความรู้สึกที่ถูกแบ่งปันร่วมกันบนขบวนรถไฟสายนี้</p>
     </div>
-    <div id="bubblesContainer" class="bubbles-container"></div>
+    
+    <div id="bubblesContainer" class="word-cloud-container"></div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Firebase Config ของคุณ
+        const firebaseConfig = {
+            apiKey: "AIzaSyDRormTWBZbBN9VDre05sHHCR75TcOhb1s",
+            authDomain: "nextstop-backtoyou.firebaseapp.com",
+            projectId: "nextstop-backtoyou",
+            storageBucket: "nextstop-backtoyou.firebasestorage.app",
+            messagingSenderId: "1083525544088",
+            appId: "1:1083525544088:web:40f152b3ff3dbb8cdef8ed"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
         const bubblesContainer = document.getElementById('bubblesContainer');
-        let displayedCount = 0; 
 
-        // ดึงข้อความใหม่ทุกๆ 1 วินาที (Polling)
-        setInterval(async () => {
-            try {
-                const res = await fetch('/api/messages');
-                const messages = await res.json();
-                
-                if (messages.length > displayedCount) {
-                    for (let i = displayedCount; i < messages.length; i++) {
-                        const bubble = document.createElement('div');
-                        bubble.classList.add('bubble');
-                        bubble.innerText = messages[i].text;
-                        bubblesContainer.appendChild(bubble);
-                    }
-                    displayedCount = messages.length;
-                    window.scrollTo(0, document.body.scrollHeight);
+        // ดึงข้อมูลจากคอลเลกชัน "messages" เรียงตามเวลา
+        const q = query(collection(db, "messages"), orderBy("timestamp", "asc"));
+
+        // onSnapshot จะทำงานทันทีที่มีข้อมูลใหม่เพิ่มเข้ามาในฐานข้อมูล
+        onSnapshot(q, (snapshot) => {
+            snapshot.docChanges().forEach((change) => {
+                // ถ้ามีข้อความ "เพิ่มเข้ามาใหม่"
+                if (change.type === "added") {
+                    const data = change.doc.data();
+                    
+                    const wordItem = document.createElement('div');
+                    wordItem.classList.add('word-item');
+                    wordItem.innerText = data.text;
+                    
+                    const minSize = 16;
+                    const maxSize = 48;
+                    const randomSize = Math.floor(Math.random() * (maxSize - minSize + 1)) + minSize;
+                    wordItem.style.fontSize = `${randomSize}px`;
+
+                    const opacities = [0.6, 0.7, 0.8, 0.9, 1];
+                    const randomOpacity = opacities[Math.floor(Math.random() * opacities.length)];
+                    wordItem.style.opacity = randomOpacity;
+
+                    const randomRot = Math.floor(Math.random() * 20) - 10;
+                    wordItem.style.setProperty('--rot', `${randomRot}deg`);
+                    
+                    const randomMargin = Math.floor(Math.random() * 10) + 5;
+                    wordItem.style.margin = `${randomMargin}px`;
+
+                    bubblesContainer.appendChild(wordItem);
+
+                    window.scrollTo({
+                        top: document.body.scrollHeight,
+                        behavior: 'smooth'
+                    });
                 }
-            } catch (error) {
-                console.error("Error:", error);
-            }
-        }, 1000);
+            });
+        }, (error) => {
+            console.error("Error fetching messages: ", error);
+        });
     </script>
 </body>
 </html>

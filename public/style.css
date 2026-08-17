@@ -1,12 +1,191 @@
-* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-body { margin: 0; padding: 0; background-color: #f4f4f9; display: flex; flex-direction: column; align-items: center; }
-.container { margin-top: 100px; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; width: 80%; max-width: 500px; }
-textarea { width: 100%; height: 100px; padding: 10px; border: 2px solid #ddd; border-radius: 10px; margin-bottom: 20px; font-size: 16px; resize: none; }
-button { background-color: #007bff; color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 20px; cursor: pointer; transition: 0.3s; }
-button:hover { background-color: #0056b3; }
-.display-page { background-color: #ffffff; }
-.header { width: 100%; text-align: center; padding: 20px; border-bottom: 2px solid #eee; }
-.bubbles-container { display: flex; flex-wrap: wrap; justify-content: center; padding: 40px; gap: 20px; width: 100%; max-width: 1000px; }
-.bubble { background: #fff; border: 2px solid #333; border-radius: 50%; padding: 30px 40px; font-size: 18px; color: #333; position: relative; box-shadow: 3px 3px 0px #333; animation: popIn 0.4s ease-out forwards; max-width: 300px; text-align: center; word-wrap: break-word; }
-.bubble::after { content: ''; position: absolute; bottom: -15px; left: 40px; border-width: 15px 15px 0; border-style: solid; border-color: #333 transparent transparent transparent; display: block; width: 0; }
-@keyframes popIn { 0% { transform: scale(0); opacity: 0; } 80% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@import url('https://fonts.googleapis.com/css2?family=Oooh+Baby&family=Prompt:wght@300;400;500&display=swap');
+
+* { box-sizing: border-box; }
+
+body { 
+    margin: 0; 
+    padding: 0; 
+    font-family: 'Prompt', sans-serif; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: center; /* 🌟 เพิ่มคำสั่งนี้เพื่อให้อยู่กึ่งกลางแนวตั้ง */
+    min-height: 100vh; /* 🌟 บังคับให้ความสูงของ body เต็มจอพอดีเสมอ */
+    color: #f0f0f0; 
+}
+
+/* วิดีโอพื้นหลัง */
+.video-background {
+    position: fixed; 
+    top: 0; left: 0; 
+    width: 100vw; height: 100vh;
+    object-fit: cover; 
+    z-index: -2;
+    filter: grayscale(20%) brightness(0.85); 
+}
+
+body::before {
+    content: ""; 
+    position: fixed; 
+    top: 0; left: 0; 
+    width: 100vw; height: 100vh;
+    background: rgba(15, 20, 32, 0.65); 
+    z-index: -1;
+}
+
+/* =========================================
+   หน้า Input 
+   ========================================= */
+.container { 
+    background: rgba(255, 255, 255, 0.08); 
+    backdrop-filter: blur(12px); 
+    -webkit-backdrop-filter: blur(12px);
+    padding: 50px 40px; 
+    border-radius: 24px; 
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    text-align: center; 
+    width: 90%; 
+    max-width: 550px; 
+    position: relative; 
+    z-index: 1;
+    /* 🌟 ลบ margin-top ออกไป เพื่อให้ flexbox ทำหน้าที่จัดกลางแบบ 100% */
+}
+
+.project-title {
+    font-family: 'Oooh Baby', cursive;
+    font-size: 52px; 
+    color: #ffffff;
+    margin-bottom: -5px; 
+    letter-spacing: 1px;
+}
+
+.container h1 { font-size: 20px; font-weight: 500; margin-top: 5px; color: #e0e0e0; }
+.container p { font-size: 14px; font-weight: 300; opacity: 0.7; margin-bottom: 30px; line-height: 1.6; }
+
+textarea { 
+    width: 100%; 
+    height: 130px; 
+    padding: 18px; 
+    background: rgba(0, 0, 0, 0.25); 
+    border: 1px solid rgba(255, 255, 255, 0.2); 
+    border-radius: 16px; 
+    margin-bottom: 25px; 
+    font-size: 16px; 
+    font-family: 'Prompt', sans-serif;
+    font-weight: 300;
+    color: #ffffff;
+    resize: none; 
+    outline: none;
+    transition: 0.4s ease;
+    line-height: 1.5;
+}
+textarea::placeholder { color: rgba(255, 255, 255, 0.4); }
+textarea:focus { border-color: rgba(255, 255, 255, 0.5); background: rgba(0, 0, 0, 0.4); }
+
+button { 
+    background-color: rgba(255, 255, 255, 0.9); 
+    color: #1a1a24; 
+    border: none; 
+    padding: 12px 35px; 
+    font-size: 16px; 
+    font-weight: 500;
+    font-family: 'Prompt', sans-serif;
+    border-radius: 30px; 
+    cursor: pointer; 
+    transition: 0.3s ease;
+    letter-spacing: 0.5px;
+}
+button:hover { 
+    background-color: #ffffff; 
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
+}
+
+/* =========================================
+   หน้า Display (พื้นที่แสดงความรู้สึกแบบ Word Cloud)
+   ========================================= */
+.display-page { 
+    background-color: transparent !important; 
+    justify-content: flex-start; /* 🌟 คืนค่าให้หน้า Word Cloud เริ่มจากขอบบน ไม่ไปกระจุกตรงกลาง */
+}
+
+.header { 
+    width: 100%; 
+    text-align: center; 
+    padding: 40px 20px 20px 20px; 
+    position: relative; 
+    z-index: 1; 
+    border-bottom: none; 
+}
+.header h1 { 
+    font-family: 'Oooh Baby', cursive; 
+    font-size: 64px; 
+    color: #fff; 
+    font-weight: 400; 
+    margin: 0;
+    letter-spacing: 2px;
+}
+.header p { font-weight: 300; color: rgba(255,255,255,0.7); margin-top: 10px; }
+
+/* กล่องรวมคำ */
+.word-cloud-container {
+    display: flex;
+    flex-wrap: wrap; 
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+    padding: 40px;
+    width: 100%;
+    max-width: 1100px;
+    position: relative;
+    z-index: 1;
+}
+
+/* ดีไซน์แต่ละคำให้เป็น Word Cloud */
+.word-item {
+    color: #ffffff;
+    font-family: 'Prompt', sans-serif;
+    font-weight: 400;
+    text-align: center;
+    word-wrap: break-word;
+    cursor: default;
+    transform: rotate(var(--rot)) scale(1);
+    animation: cloudPopIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    transition: all 0.3s ease;
+}
+
+.word-item:hover {
+    transform: rotate(0deg) scale(1.1) !important;
+    opacity: 1 !important;
+    text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+    z-index: 10;
+}
+
+@keyframes cloudPopIn {
+    0% { transform: rotate(var(--rot)) scale(0); opacity: 0; filter: blur(4px); }
+    100% { transform: rotate(var(--rot)) scale(1); filter: blur(0px); }
+}
+
+/* =========================================
+   Responsive สำหรับมือถือและแท็บเล็ต
+   ========================================= */
+@media (max-width: 768px) {
+    .container {
+        width: 90%; /* ปรับความกว้างให้มีขอบนิดหน่อย */
+        padding: 35px 20px;
+        /* 🌟 ลบ margin-top ทิ้งไปเช่นกัน */
+    }
+    
+    .project-title { font-size: 42px; }
+    .container h1 { font-size: 18px; }
+    .container p { font-size: 13px; margin-bottom: 20px; }
+    
+    textarea { height: 110px; font-size: 14px; }
+    button { width: 100%; padding: 12px; }
+
+    .header h1 { font-size: 48px; }
+    .header p { font-size: 14px; }
+    
+    .word-cloud-container { padding: 20px; }
+}
